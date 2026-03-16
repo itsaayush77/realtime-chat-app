@@ -1,83 +1,241 @@
-# Real-Time Chat App with Rooms (MERN + Socket.io)
+# Real-Time Chat App with Rooms
 
-Production-style full-stack project for junior MERN / entry-level web developer interviews.
+A full-stack **real-time chat application** built with the **MERN stack and Socket.IO**.  
+Users can sign up, log in, create or join chat rooms, and send messages instantly with live updates.
+
+The application uses **WebSockets for real-time communication**, **JWT for authentication**, and **MongoDB for message storage**.
+
+---
 
 ## Features
-- JWT auth (`register`, `login`, `me`) with protected routes.
-- Room management APIs (`list`, `create`, `join`).
-- Message history API with pagination support (`limit`, `before`).
-- Real-time chat with Socket.io.
-- Typing indicators per room.
-- Online presence per room.
-- MongoDB message persistence with user + room references.
-- Input validation with `express-validator`.
-- REST and auth rate limiting (`express-rate-limit`).
-- Socket message rate limiting and message length validation.
 
-## Project Structure
-- `server/` Express + MongoDB + Socket.io backend
-- `client/` React (Vite) frontend
+### Authentication
+- User registration and login
+- JWT-based authentication
+- Protected routes for authenticated users
+- Secure password handling
 
-## Backend Setup
-1. Open terminal in `server/`
-2. Install deps:
+### Chat Rooms
+- Create and join chat rooms
+- View available rooms
+- Load previous messages for each room
+
+### Real-Time Messaging
+- Instant messaging using **Socket.IO**
+- Join/leave room events
+- Live message broadcasting
+- Online user presence
+- Typing indicators
+
+### Message Storage
+Messages are stored in **MongoDB** with:
+- sender
+- room
+- message text
+- timestamps
+
+### Security & Validation
+- JWT middleware protection
+- Request validation
+- Rate limiting for API protection
+
+---
+
+# Tech Stack
+
+### Frontend
+- React
+- Vite
+- Axios
+- Socket.IO Client
+- Context API
+
+### Backend
+- Node.js
+- Express.js
+- Socket.IO
+- MongoDB
+- Mongoose
+- JWT Authentication
+- Joi Validation
+
+---
+
+# Project Structure
+
+```
+chat-app
+│
+├── client/                 # React + Vite frontend
+│   ├── src/
+│   │   ├── api.js
+│   │   ├── main.jsx
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
+│   │   ├── components/
+│   │   │   ├── ChatWindow.jsx
+│   │   │   └── RoomList.jsx
+│   │   └── pages/
+│   │       ├── LoginPage.jsx
+│   │       ├── RegisterPage.jsx
+│   │       └── ChatPage.jsx
+│
+├── server/                 # Node.js backend
+│   ├── src/
+│   │   ├── app.js
+│   │   ├── server.js
+│   │   ├── config/
+│   │   │   └── db.js
+│   │   ├── middleware/
+│   │   │   ├── auth.js
+│   │   │   └── validate.js
+│   │   ├── routes/
+│   │   │   ├── authRoutes.js
+│   │   │   ├── messageRoutes.js
+│   │   │   └── roomRoutes.js
+│   │   ├── controllers/
+│   │   ├── models/
+│   │   │   ├── User.js
+│   │   │   ├── Room.js
+│   │   │   └── Message.js
+│   │   ├── sockets/
+│   │   │   └── chatSocket.js
+│   │   ├── validators/
+│   │   └── utils/
+│   │       ├── asyncHandler.js
+│   │       └── generateToken.js
+│
+└── README.md
+```
+
+---
+
+# Installation
+
+Clone the repository:
+
 ```bash
+git clone https://github.com/itsaayush77/realtime-chat-app.git
+cd realtime-chat-app
+```
+
+---
+
+# Backend Setup
+
+Navigate to the server folder:
+
+```bash
+cd server
 npm install
 ```
-3. Create env file:
-```bash
-Copy-Item .env.example .env
+
+Create a `.env` file inside the `server` folder:
+
 ```
-4. Update `.env` values (especially `JWT_SECRET` and `MONGO_URI`)
-5. Run server:
+PORT=5000
+MONGO_URI=your_mongodb_connection
+JWT_SECRET=your_secret_key
+```
+
+Start the backend server:
+
 ```bash
 npm run dev
 ```
 
-Backend runs on `http://localhost:5000`.
+---
 
-## Frontend Setup
-1. Open terminal in `client/`
-2. Install deps:
+# Frontend Setup
+
+Open a new terminal and run:
+
 ```bash
+cd client
 npm install
-```
-3. Create env file:
-```bash
-Copy-Item .env.example .env
-```
-4. Run frontend:
-```bash
 npm run dev
 ```
 
-Frontend runs on `http://localhost:5173`.
+Frontend will run at:
 
-## Socket Events
-Client to server:
-- `join_room` `{ roomId }`
-- `send_message` `{ roomId, text }`
-- `typing` `{ roomId, isTyping }`
+```
+http://localhost:5173
+```
 
-Server to client:
-- `receive_message` `{ id, roomId, text, user, createdAt }`
-- `typing` `{ roomId, user, isTyping }`
-- `online_users` `{ roomId, users }`
-- `socket_error` `{ message }`
+---
 
-## APIs
-### Auth
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
+# API Endpoints
+
+### Authentication
+
+```
+POST /api/auth/register
+POST /api/auth/login
+GET /api/auth/me
+```
 
 ### Rooms
-- `GET /api/rooms`
-- `POST /api/rooms`
-- `POST /api/rooms/:roomId/join`
-- `GET /api/rooms/:roomId/messages?limit=50&before=ISO_DATE`
 
-All room/message endpoints require `Authorization: Bearer <token>`.
+```
+GET /api/rooms
+POST /api/rooms
+GET /api/rooms/:id/messages
+```
 
-## Interview CV Line (copy-ready)
-Built a production-style real-time chat platform using MERN + Socket.io with JWT auth, room-based messaging, typing indicators, online presence tracking, MongoDB message history, protected REST APIs, validation, and rate limiting.
+### Messages
+
+```
+POST /api/messages
+GET /api/messages/:roomId
+```
+
+---
+
+# Socket Events
+
+### Client → Server
+
+```
+join_room
+send_message
+typing
+disconnect
+```
+
+### Server → Client
+
+```
+receive_message
+user_joined
+user_left
+typing_indicator
+```
+
+---
+
+# Real-Time Messaging Flow
+
+1. User logs in and receives a JWT token.
+2. Client connects to the Socket.IO server.
+3. User joins a chat room.
+4. Messages are sent via WebSocket.
+5. Server broadcasts the message to all users in the room.
+6. Messages are stored in MongoDB.
+
+---
+
+# Future Improvements
+
+- Private direct messages
+- File and image sharing
+- Message read receipts
+- Notifications
+- Redis for scaling WebSockets
+- Docker deployment
+
+---
+
+# Author
+
+**Aayush Koirala**
+
